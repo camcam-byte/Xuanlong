@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Giáng Sinh Xuân Long - Lớp 12</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(10, 18, 42, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #050918;
+      color: #f8fafc;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Full-bleed fairy garden canvas */
+    #garden-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    /* Floating wish chips layer */
+    #wishes-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .flying-wish {
+      position: absolute;
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(167, 243, 208, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      color: #fef9c3;
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 16px rgba(253, 224, 71, 0.22);
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Character animations */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes elfBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    @keyframes fairyOrbit {
+      0% { transform: translate(0px, 0px) rotate(-4deg); }
+      25% { transform: translate(28px, -18px) rotate(5deg); }
+      50% { transform: translate(8px, -32px) rotate(-2deg); }
+      75% { transform: translate(-24px, -14px) rotate(-6deg); }
+      100% { transform: translate(0px, 0px) rotate(-4deg); }
+    }
+
+    @keyframes sleighFly {
+      0% { transform: translateX(-18vw) translateY(8vh) rotate(-2deg); opacity: 0; }
+      10% { opacity: 1; }
+      50% { transform: translateX(48vw) translateY(-4vh) rotate(2deg); opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateX(115vw) translateY(-10vh) rotate(-1deg); opacity: 0; }
+    }
+
+    @keyframes twinkleBulb {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .anim-float { animation: floatGentle 3.6s ease-in-out infinite; }
+    .anim-elf-1 { animation: elfBounce 2.1s ease-in-out infinite; }
+    .anim-elf-2 { animation: elfBounce 2.5s ease-in-out 0.4s infinite; }
+    .anim-fairy { animation: fairyOrbit 6.8s ease-in-out infinite; }
+    .anim-sleigh { animation: sleighFly 22s linear infinite; }
+    .bulb-twinkle { animation: twinkleBulb 1.8s ease-in-out infinite; }
+
+    /* Custom scrollbar for drawer */
+    .wish-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .wish-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .wish-scroll::-webkit-scrollbar-thumb {
+      background: rgba(253, 224, 71, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Toast feedback */
+    .toast-pop {
+      animation: toastAnim 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastAnim {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Fairy Garden Sky, Snow, Shooting Stars, Lanterns & Flowers -->
+  <canvas id="garden-canvas" aria-label="Khu vườn tiên Giáng Sinh với tuyết rơi và sao băng"></canvas>
+
+  <!-- Floating Good Wishes Layer -->
+  <div id="wishes-layer" aria-hidden="true"></div>
+
+  <!-- Santa Sleigh Flying Across Night Sky -->
+  <div class="fixed top-[12%] left-0 z-[3] pointer-events-none anim-sleigh hidden sm:block">
+    <svg width="230" height="78" viewBox="0 0 230 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Magic trail -->
+      <path d="M180 54 Q120 68 45 58 Q18 54 4 62" stroke="#fde047" stroke-width="2.2" stroke-dasharray="4 6" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="24" cy="52" r="2.5" fill="#fef08a"/>
+      <circle cx="62" cy="64" r="2" fill="#bae6fd"/>
+      <circle cx="102" cy="58" r="3" fill="#fde047"/>
+      <!-- Reindeer -->
+      <g transform="translate(138, 16)">
+        <path d="M24 34 L36 30 L42 36 L34 44 L18 44 Z" fill="#a16207"/>
+        <path d="M40 31 L48 24 L54 27 L46 37 Z" fill="#ca8a04"/>
+        <circle cx="53" cy="27" r="2.8" fill="#ef4444"/> <!-- Rudolph nose -->
+        <path d="M46 23 L44 13 M48 23 L52 14 M45 17 L40 16" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M22 44 L19 54 M32 44 L36 54" stroke="#713f12" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <!-- Sleigh + Santa -->
+      <g transform="translate(68, 22)">
+        <path d="M4 38 Q34 46 66 36 L74 22 L12 22 Z" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+        <path d="M0 44 Q36 54 78 40" stroke="#fef08a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Santa -->
+        <circle cx="42" cy="14" r="8" fill="#fde68a"/>
+        <path d="M34 11 Q42 1 52 12 Z" fill="#ef4444"/>
+        <circle cx="52" cy="12" r="2.5" fill="#fff"/>
+        <path d="M36 17 Q42 25 49 17 Z" fill="#fff"/>
+        <rect x="33" y="21" width="18" height="10" rx="4" fill="#dc2626"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Flying Glowing Fairy (Nàng Tiên) -->
+  <div class="fixed top-[22%] right-[12%] sm:right-[22%] z-[6] pointer-events-none anim-fairy">
+    <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="fairyAura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7"/>
+          <stop offset="55%" stop-color="#a5f3fc" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#a5f3fc" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="48" fill="url(#fairyAura)"/>
+      <!-- Wings -->
+      <ellipse cx="42" cy="50" rx="22" ry="11" transform="rotate(-28 42 50)" fill="#e0f2fe" fill-opacity="0.55" stroke="#fff" stroke-opacity="0.7"/>
+      <ellipse cx="78" cy="50" rx="22" ry="11" transform="rotate(28 78 50)" fill="#e0f2fe" fill-opacity="0.55" stroke="#fff" stroke-opacity="0.7"/>
+      <!-- Body & Dress -->
+      <circle cx="60" cy="44" r="7.5" fill="#fef3c7"/>
+      <path d="M53 41 Q60 32 69 42 Q64 38 53 41 Z" fill="#fde047"/>
+      <path d="M60 52 L48 76 L72 76 Z" fill="#f472b6"/>
+      <path d="M54 62 L66 62" stroke="#fef08a" stroke-width="2"/>
+      <!-- Wand & Sparkle -->
+      <line x1="70" y1="58" x2="88" y2="42" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M90 36 L92 41 L97 43 L92 45 L90 50 L88 45 L83 43 L88 41 Z" fill="#fde047"/>
+      <circle cx="28" cy="34" r="2.2" fill="#fff"/>
+      <circle cx="98" cy="68" r="2.5" fill="#fde047"/>
+      <circle cx="38" cy="86" r="2" fill="#bae6fd"/>
+    </svg>
+  </div>
+
+  <!-- Bottom Scenery Characters: Christmas Tree, Elves, Snowman, Santa -->
+  <div class="fixed bottom-0 inset-x-0 z-[4] pointer-events-none flex items-end justify-between px-2 sm:px-8 md:px-14 pb-1">
+    <!-- Left Cluster: Decorated Christmas Tree + Cute Elf 1 -->
+    <div class="flex items-end gap-1 sm:gap-2">
+      <!-- Christmas Tree -->
+      <svg class="w-28 sm:w-44 md:w-52 h-auto drop-shadow-[0_0_24px_rgba(52,211,153,0.28)]" viewBox="0 0 200 240" fill="none">
+        <!-- Star -->
+        <path d="M100 12 L106 27 L122 28 L110 38 L114 54 L100 45 L86 54 L90 38 L78 28 L94 27 Z" fill="#fde047" stroke="#fef9c3" stroke-width="1.5"/>
+        <!-- Trunk -->
+        <rect x="86" y="204" width="28" height="28" rx="4" fill="#78350f"/>
+        <!-- Layers -->
+        <path d="M100 46 L46 112 L154 112 Z" fill="#065f46"/>
+        <path d="M100 84 L34 158 L166 158 Z" fill="#047857"/>
+        <path d="M100 126 L22 206 L178 206 Z" fill="#059669"/>
+        <!-- Snow on branches -->
+        <path d="M62 104 Q100 116 138 104" stroke="#ecfdf5" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+        <path d="M46 150 Q100 166 154 150" stroke="#ecfdf5" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+        <!-- Twinkling bulbs -->
+        <circle class="bulb-twinkle" cx="84" cy="96" r="5" fill="#f87171"/>
+        <circle class="bulb-twinkle" style="animation-delay:0.4s" cx="122" cy="104" r="5" fill="#fde047"/>
+        <circle class="bulb-twinkle" style="animation-delay:0.8s" cx="68" cy="146" r="5.5" fill="#38bdf8"/>
+        <circle class="bulb-twinkle" style="animation-delay:1.2s" cx="118" cy="142" r="5.5" fill="#f472b6"/>
+        <circle class="bulb-twinkle" style="animation-delay:0.2s" cx="142" cy="176" r="5.5" fill="#fde047"/>
+        <circle class="bulb-twinkle" style="animation-delay:0.9s" cx="56" cy="190" r="5.5" fill="#fb7185"/>
+        <circle class="bulb-twinkle" style="animation-delay:1.5s" cx="102" cy="186" r="6" fill="#34d399"/>
+      </svg>
+
+      <!-- Cute Elf 1 -->
+      <svg class="w-14 sm:w-20 md:w-24 h-auto anim-elf-1 mb-2" viewBox="0 0 100 120" fill="none">
+        <path d="M26 42 Q50 4 76 42 Z" fill="#16a34a"/>
+        <circle cx="76" cy="40" r="6" fill="#fde047"/>
+        <circle cx="50" cy="54" r="18" fill="#fde68a"/>
+        <circle cx="44" cy="53" r="2.6" fill="#1e293b"/>
+        <circle cx="56" cy="53" r="2.6" fill="#1e293b"/>
+        <circle cx="40" cy="58" r="3" fill="#fda4af" opacity="0.7"/>
+        <circle cx="60" cy="58" r="3" fill="#fda4af" opacity="0.7"/>
+        <path d="M45 61 Q50 66 55 61" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="34" y="72" width="32" height="26" rx="8" fill="#dc2626"/>
+        <rect x="34" y="83" width="32" height="5" fill="#fde047"/>
+        <rect x="38" y="98" width="9" height="14" rx="3" fill="#15803d"/>
+        <rect x="53" y="98" width="9" height="14" rx="3" fill="#15803d"/>
+      </svg>
+    </div>
+
+    <!-- Center-Right Cluster: Snowman + Cute Elf 2 + Santa Claus -->
+    <div class="flex items-end gap-1 sm:gap-3">
+      <!-- Cheerful Snowman -->
+      <svg class="w-20 sm:w-28 md:w-32 h-auto anim-float mb-2 drop-shadow-[0_0_16px_rgba(224,242,254,0.3)]" viewBox="0 0 130 165" fill="none">
+        <!-- Hat -->
+        <rect x="38" y="18" width="54" height="8" rx="4" fill="#1e293b"/>
+        <rect x="46" y="4" width="38" height="18" rx="4" fill="#334155"/>
+        <rect x="46" y="18" width="38" height="5" fill="#ef4444"/>
+        <!-- Head -->
+        <circle cx="65" cy="46" r="24" fill="#f8fafc"/>
+        <circle cx="57" cy="42" r="3" fill="#0f172a"/>
+        <circle cx="73" cy="42" r="3" fill="#0f172a"/>
+        <polygon points="65,46 86,50 65,54" fill="#f97316"/>
+        <path d="M55 57 Q65 65 75 57" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Scarf -->
+        <rect x="43" y="66" width="44" height="10" rx="5" fill="#ef4444"/>
+        <rect x="72" y="72" width="10" height="24" rx="4" fill="#dc2626"/>
+        <!-- Body -->
+        <circle cx="65" cy="116" r="38" fill="#f1f5f9"/>
+        <circle cx="65" cy="102" r="3.5" fill="#1e293b"/>
+        <circle cx="65" cy="118" r="3.5" fill="#1e293b"/>
+        <circle cx="65" cy="134" r="3.5" fill="#1e293b"/>
+        <!-- Arms -->
+        <path d="M30 108 L10 92 M100 108 L120 90" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Cute Elf 2 -->
+      <svg class="w-14 sm:w-20 md:w-24 h-auto anim-elf-2 mb-2 hidden xs:block sm:block" viewBox="0 0 100 120" fill="none">
+        <path d="M24 42 Q50 4 74 42 Z" fill="#eab308"/>
+        <circle cx="24" cy="40" r="6" fill="#fff"/>
+        <circle cx="50" cy="54" r="18" fill="#fde68a"/>
+        <circle cx="44" cy="53" r="2.6" fill="#1e293b"/>
+        <circle cx="56" cy="53" r="2.6" fill="#1e293b"/>
+        <path d="M45 61 Q50 66 55 61" stroke="#991b1b" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="34" y="72" width="32" height="26" rx="8" fill="#16a34a"/>
+        <rect x="34" y="83" width="32" height="5" fill="#ef4444"/>
+        <rect x="38" y="98" width="9" height="14" rx="3" fill="#dc2626"/>
+        <rect x="53" y="98" width="9" height="14" rx="3" fill="#dc2626"/>
+      </svg>
+
+      <!-- Santa Claus Waving -->
+      <svg class="w-24 sm:w-36 md:w-44 h-auto anim-float mb-1 drop-shadow-[0_0_20px_rgba(248,113,113,0.28)]" viewBox="0 0 160 190" fill="none">
+        <!-- Hat -->
+        <path d="M44 58 Q78 8 118 54 L102 62 Q78 30 56 62 Z" fill="#dc2626"/>
+        <circle cx="118" cy="54" r="8" fill="#fff"/>
+        <rect x="44" y="54" width="66" height="14" rx="7" fill="#fff"/>
+        <!-- Face & Beard -->
+        <circle cx="78" cy="84" r="24" fill="#fde68a"/>
+        <circle cx="69" cy="80" r="3.4" fill="#1e293b"/>
+        <circle cx="87" cy="80" r="3.4" fill="#1e293b"/>
+        <circle cx="78" cy="87" r="4" fill="#f87171"/>
+        <path d="M52 88 Q78 134 104 88 Q92 108 78 106 Q64 108 52 88 Z" fill="#fff"/>
+        <!-- Coat -->
+        <path d="M40 182 L50 118 Q78 112 106 118 L116 182 Z" fill="#dc2626"/>
+        <rect x="47" y="148" width="62" height="11" fill="#1e293b"/>
+        <rect x="70" y="146" width="16" height="15" rx="3" fill="#fde047"/>
+        <!-- Waving Arm -->
+        <path d="M106 126 Q138 104 146 78" stroke="#dc2626" stroke-width="16" stroke-linecap="round"/>
+        <circle cx="147" cy="74" r="9" fill="#fde68a"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Glass Header & Controls -->
+  <header class="fixed top-3 sm:top-5 inset-x-0 z-20 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="glass-panel rounded-2xl px-4 py-2.5 sm:px-6 sm:py-3 pointer-events-auto text-center sm:text-left">
+        <div class="flex items-center justify-center sm:justify-start gap-2 text-xs uppercase tracking-[0.2em] text-amber-300 font-semibold">
+          <span>✨ Khu Vườn Tiên Giáng Sinh</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/30 text-emerald-200">Lớp 12</span>
+        </div>
+        <h1 class="font-display text-xl sm:text-3xl font-bold text-white mt-0.5 tracking-tight">
+          Chúc Giáng Sinh <span class="text-amber-300">Xuân Long</span> 🎄
+        </h1>
+      </div>
+
+      <!-- Interactive Controls -->
+      <div class="glass-panel rounded-2xl p-1.5 sm:p-2 pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <button id="btn-add-wish" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-semibold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition flex items-center gap-1.5 shadow-lg">
+          <span>💌</span>
+          <span>Gửi thêm lời chúc</span>
+        </button>
+        <button id="btn-gallery" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <span>📜</span>
+          <span>Tủ lời chúc (<span id="wish-count">0</span>)</span>
+        </button>
+        <button id="btn-music" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Bật/Tắt nhạc chuông">
+          <span id="music-icon">🔕</span>
+          <span class="hidden md:inline" id="music-label">Nhạc</span>
+        </button>
+        <button id="btn-snow" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Tạm dừng/Tiếp tục tuyết rơi">
+          <span id="snow-icon">❄️</span>
+          <span class="hidden md:inline" id="snow-label">Tuyết</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Center Greeting Card (non-blocking) -->
+  <section class="fixed top-[28%] sm:top-[30%] inset-x-0 z-10 px-4 pointer-events-none flex justify-center">
+    <div class="glass-panel rounded-3xl px-5 py-4 sm:px-8 sm:py-5 max-w-xl text-center pointer-events-auto">
+      <p class="text-xs sm:text-sm text-emerald-200/95 font-medium mb-1.5">
+        Chạm vào bầu trời để thả sao băng &amp; gọi thêm điều ước cho năm cuối cấp!
+      </p>
+      <p id="spotlight-wish" class="font-display italic text-base sm:text-xl text-amber-200 transition-opacity duration-500">
+        “Chúc Xuân Long giữ vững phong độ, bứt phá điểm số và đỗ thẳng Nguyện vọng 1!”
+      </p>
+    </div>
+  </section>
+
+  <!-- Add Wish Modal -->
+  <div id="wish-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 relative">
+      <button id="close-wish-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center" aria-label="Đóng">✕</button>
+      <h2 class="font-display text-2xl font-bold text-amber-300 mb-1">Gửi lời chúc cho Xuân Long</h2>
+      <p class="text-xs text-slate-300 mb-4">Lời chúc của bạn sẽ bay vào khu vườn tiên và lưu vào tủ lời chúc lớp 12.</p>
+      <form id="wish-form" class="space-y-3">
+        <div>
+          <label for="sender-input" class="block text-xs text-slate-300 mb-1">Tên của bạn (tuỳ chọn)</label>
+          <input id="sender-input" type="text" maxlength="30" placeholder="Ví dụ: Hội bạn thân 12A1" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300" />
+        </div>
+        <div>
+          <label for="wish-input" class="block text-xs text-slate-300 mb-1">Lời chúc</label>
+          <textarea id="wish-input" rows="3" required maxlength="140" placeholder="Chúc Xuân Long thi đâu trúng đó, bình tĩnh tự tin..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300 resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-bold text-sm hover:brightness-110 transition">
+          ✨ Bay vào khu vườn tiên
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Wish Gallery Drawer -->
+  <div id="gallery-drawer" class="fixed inset-0 z-40 hidden justify-end bg-slate-950/65 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md h-full p-5 sm:p-6 flex flex-col border-l border-white/20">
+      <div class="flex items-center justify-between pb-3 border-b border-white/15">
+        <div>
+          <h2 class="font-display text-xl font-bold text-amber-300">Tủ Lời Chúc Lớp 12</h2>
+          <p class="text-xs text-slate-300">Dành riêng cho Xuân Long mùa Giáng Sinh &amp; vượt vũ môn</p>
+        </div>
+        <button id="close-gallery" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center" aria-label="Đóng">✕</button>
+      </div>
+      <div id="gallery-list" class="wish-scroll flex-1 overflow-y-auto py-4 space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-24 left-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      // 1. Rich 12th-grade + Christmas wishes for Xuân Long
+      const INITIAL_WISHES = [
+        { text: "Đỗ thẳng Nguyện vọng 1 trường mơ ước!", sender: "Nàng Tiên" },
+        { text: "Giữ vững phong độ, bứt phá điểm số từng môn!", sender: "Ông Già Noel" },
+        { text: "Đầu óc minh mẫn, nhớ bài siêu tốc trước giờ thi!", sender: "Yêu Tinh Xanh" },
+        { text: "Sức khỏe dồi dào, ngủ đủ giấc, tinh thần rạng rỡ!", sender: "Người Tuyết" },
+        { text: "May mắn trong từng đề thi, khoanh đâu trúng đó!", sender: "Sao Băng" },
+        { text: "Tự tin bước vào phòng thi, bản lĩnh vượt vũ môn!", sender: "Khu Vườn Tiên" },
+        { text: "Giáng Sinh an lành, ấm áp bên gia đình & bạn bè!", sender: "12 Chuyên" },
+        { text: "Mọi công sức ôn luyện cuối cấp đều hóa điểm 9, điểm 10!", sender: "Đèn Lồng Tiên" },
+        { text: "Bình tĩnh, không sai câu dễ, bẻ khóa câu khó!", sender: "Yêu Tinh Vàng" },
+        { text: "Thanh xuân lớp 12 thật rực rỡ và đáng nhớ, Xuân Long nhé!", sender: "Hội Bạn Thân" },
+        { text: "Gặp thầy cô tận tâm, tài liệu chuẩn xác, đề vừa sức!", sender: "Cây Thông Noel" },
+        { text: "Vạn sự hanh thông, tâm an trí sáng, tương lai rộng mở!", sender: "Tuần Lộc Đỏ" }
+      ];
+
+      let wishes = [...INITIAL_WISHES];
+
+      const canvas = document.getElementById("garden-canvas");
+      const ctx = canvas.getContext("2d");
+      const wishesLayer = document.getElementById("wishes-layer");
+      const wishCountEl = document.getElementById("wish-count");
+      const spotlightEl = document.getElementById("spotlight-wish");
+      const galleryListEl = document.getElementById("gallery-list");
+      const toastContainer = document.getElementById("toast-container");
+
+      let width = 0;
+      let height = 0;
+      let snowEnabled = true;
+      let animationId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // 2. Stars, Snow, Shooting Stars, Fairy Garden Lanterns & Flowers
+      const stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight * 0.78,
+        r: Math.random() * 1.8 + 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.03 + 0.01
+      }));
+
+      const snowflakes = Array.from({ length: 115 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 3.2 + 1.1,
+        vy: Math.random() * 1.2 + 0.55,
+        vx: (Math.random() - 0.5) * 0.7,
+        sway: Math.random() * Math.PI * 2
+      }));
+
+      const shootingStars = [];
+      const sparkles = [];
+
+      function spawnShootingStar(startX, startY) {
+        const x = typeof startX === "number" ? startX : Math.random() * width * 0.8 + width * 0.05;
+        const y = typeof startY === "number" ? startY : Math.random() * height * 0.35 + 20;
+        const angle = (Math.random() * 18 + 24) * (Math.PI / 180);
+        const speed = Math.random() * 7 + 8;
+        shootingStars.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.015,
+          trail: []
+        });
+      }
+
+      function spawnSparkles(x, y, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 2.8 + 0.8;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.5,
+            life: 1,
+            color: i % 2 === 0 ? "#fde047" : "#a5f3fc"
+          });
+        }
+      }
+
+      // 3. Flying Wish Chips
+      function spawnFlyingWish(wishObj) {
+        const item = wishObj || wishes[Math.floor(Math.random() * wishes.length)];
+        const el = document.createElement("div");
+        el.className = "flying-wish";
+        el.textContent = `✨ ${item.text}`;
+
+        const startY = height * (0.18 + Math.random() * 0.52);
+        const fromLeft = Math.random() > 0.35;
+        const startX = fromLeft ? -260 : width + 40;
+        const targetX = fromLeft ? width + 260 : -320;
+        const duration = 9500 + Math.random() * 6500;
+        const driftY = (Math.random() - 0.5) * 90;
+
+        el.style.top = `${startY}px`;
+        el.style.left = "0px";
+        el.style.transform = `translate3d(${startX}px, 0px, 0px)`;
+        el.style.opacity = "0";
+
+        wishesLayer.appendChild(el);
+
+        const anim = el.animate(
+          [
+            { transform: `translate3d(${startX}px, 0px, 0px)`, opacity: 0 },
+            { transform: `translate3d(${startX + (targetX - startX) * 0.14}px, ${driftY * 0.25}px, 0px)`, opacity: 0.96, offset: 0.15 },
+            { transform: `translate3d(${startX + (targetX - startX) * 0.85}px, ${driftY * 0.85}px, 0px)`, opacity: 0.96, offset: 0.85 },
+            { transform: `translate3d(${targetX}px, ${driftY}px, 0px)`, opacity: 0 }
+          ],
+          { duration, easing: "linear", fill: "forwards" }
+        );
+
+        anim.onfinish = () => el.remove();
+      }
+
+      function updateSpotlight() {
+        const current = wishes[Math.floor(Math.random() * wishes.length)];
+        spotlightEl.style.opacity = "0";
+        setTimeout(() => {
+          spotlightEl.textContent = `“${current.text}” — ${current.sender}`;
+          spotlightEl.style.opacity = "1";
+        }, 280);
+      }
+
+      function renderGallery() {
+        wishCountEl.textContent = wishes.length;
+        galleryListEl.innerHTML = wishes
+          .slice()
+          .reverse()
+          .map(
+            (w) => `
+            <div class="rounded-2xl bg-white/8 border border-white/12 p-3.5">
+              <p class="text-sm text-amber-100 font-medium">${escapeHtml(w.text)}</p>
+              <p class="text-[11px] text-emerald-300/90 mt-1">✦ Gửi bởi: ${escapeHtml(w.sender || "Điều ước lớp 12")}</p>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const toast = document.createElement("div");
+        toast.className = "toast-pop glass-panel px-4 py-2 rounded-full text-xs sm:text-sm text-amber-200 font-medium whitespace-nowrap";
+        toast.textContent = msg;
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 2450);
+      }
+
+      // 4. Web Audio API Gentle Christmas Chimes
+      let audioCtx = null;
+      let musicTimer = null;
+      let musicPlaying = false;
+      const chimeNotes = [523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 587.33];
+      let noteIdx = 0;
+
+      function playChimeNote(freq) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.85);
+      }
+
+      function toggleMusic() {
+        if (!musicPlaying) {
+          try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            musicPlaying = true;
+            playChimeNote(chimeNotes[noteIdx % chimeNotes.length]);
+            noteIdx++;
+            musicTimer = setInterval(() => {
+              playChimeNote(chimeNotes[noteIdx % chimeNotes.length]);
+              noteIdx++;
+            }, 950);
+            document.getElementById("music-icon").textContent = "🔔";
+            document.getElementById("music-label").textContent = "Đang phát";
+            showToast("Đã bật tiếng chuông Giáng Sinh ✨");
+          } catch (e) {
+            showToast("Trình duyệt không hỗ trợ âm thanh");
+          }
+        } else {
+          musicPlaying = false;
+          clearInterval(musicTimer);
+          document.getElementById("music-icon").textContent = "🔕";
+          document.getElementById("music-label").textContent = "Nhạc";
+          showToast("Đã tắt nhạc chuông");
+        }
+      }
+
+      // 5. Render Fairy Garden Canvas Loop
+      function drawGarden(time) {
+        // Night sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, "#040817");
+        sky.addColorStop(0.55, "#0c1b3a");
+        sky.addColorStop(1, "#0b2c36");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+
+        // Soft aurora glow
+        const aurora = ctx.createRadialGradient(width * 0.5, height * 0.14, 20, width * 0.5, height * 0.14, width * 0.55);
+        aurora.addColorStop(0, "rgba(52, 211, 153, 0.14)");
+        aurora.addColorStop(0.5, "rgba(129, 140, 248, 0.08)");
+        aurora.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 0, width, height);
+
+        // Twinkling stars
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Shooting stars
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.trail.push({ x: st.x, y: st.y });
+          if (st.trail.length > 14) st.trail.shift();
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= st.decay;
+
+          if (st.trail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(st.trail[0].x, st.trail[0].y);
+            for (let j = 1; j < st.trail.length; j++) {
+              ctx.lineTo(st.trail[j].x, st.trail[j].y);
+            }
+            ctx.strokeStyle = `rgba(254, 240, 138, ${Math.max(0, st.life)})`;
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, st.life)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (st.life <= 0) shootingStars.splice(i, 1);
+        }
+
+        // Snow hills (fairy garden ground)
+        ctx.fillStyle = "#0f293a";
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.quadraticCurveTo(width * 0.28, height - 96, width * 0.56, height - 56);
+        ctx.quadraticCurveTo(width * 0.82, height - 24, width, height - 82);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing garden lanterns & flowers
+        const lanternCount = Math.max(5, Math.floor(width / 190));
+        for (let i = 0; i < lanternCount; i++) {
+          const lx = (width / (lanternCount + 1)) * (i + 1);
+          const ly = height - 34 - Math.sin(i * 1.4) * 14;
+          const pulse = 0.65 + 0.35 * Math.sin(time * 0.003 + i);
+          const glow = ctx.createRadialGradient(lx, ly - 18, 2, lx, ly - 18, 34 * pulse);
+          glow.addColorStop(0, "rgba(253, 224, 71, 0.65)");
+          glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(lx, ly - 18, 34 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(167, 243, 208, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx, ly - 16);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(lx, ly - 18, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Falling snow
+        if (snowEnabled) {
+          for (const f of snowflakes) {
+            f.sway += 0.015;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.sway) * 0.45;
+            if (f.y > height) {
+              f.y = -8;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width) f.x = 0;
+            if (f.x < 0) f.x = width;
+
+            ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Click sparkles
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.life -= 0.028;
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (sp.life <= 0) sparkles.splice(i, 1);
+        }
+
+        animationId = requestAnimationFrame(drawGarden);
+      }
+
+      // 6. Interactions
+      canvas.addEventListener("click", (e) => {
+        spawnShootingStar(e.clientX * 0.65, Math.max(20, e.clientY * 0.45));
+        spawnSparkles(e.clientX, e.clientY, 14);
+        spawnFlyingWish();
+      });
+
+      const wishModal = document.getElementById("wish-modal");
+      const galleryDrawer = document.getElementById("gallery-drawer");
+
+      document.getElementById("btn-add-wish").addEventListener("click", () => {
+        wishModal.classList.remove("hidden");
+        wishModal.classList.add("flex");
+        document.getElementById("wish-input").focus();
+      });
+
+      document.getElementById("close-wish-modal").addEventListener("click", () => {
+        wishModal.classList.add("hidden");
+        wishModal.classList.remove("flex");
+      });
+
+      document.getElementById("wish-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const sender = document.getElementById("sender-input").value.trim() || "Bạn của Xuân Long";
+        const text = document.getElementById("wish-input").value.trim();
+        if (!text) return;
+
+        const newWish = { text, sender };
+        wishes.push(newWish);
+        renderGallery();
+        spawnFlyingWish(newWish);
+        spawnShootingStar();
+        spotlightEl.textContent = `“${text}” — ${sender}`;
+
+        document.getElementById("wish-input").value = "";
+        wishModal.classList.add("hidden");
+        wishModal.classList.remove("flex");
+        showToast("Lời chúc đã bay vào khu vườn tiên! ✨");
+      });
+
+      document.getElementById("btn-gallery").addEventListener("click", () => {
+        renderGallery();
+        galleryDrawer.classList.remove("hidden");
+        galleryDrawer.classList.add("flex");
+      });
+
+      document.getElementById("close-gallery").addEventListener("click", () => {
+        galleryDrawer.classList.add("hidden");
+        galleryDrawer.classList.remove("flex");
+      });
+
+      document.getElementById("btn-music").addEventListener("click", toggleMusic);
+
+      document.getElementById("btn-snow").addEventListener("click", () => {
+        snowEnabled = !snowEnabled;
+        document.getElementById("snow-icon").textContent = snowEnabled ? "❄️" : "⏸️";
+        document.getElementById("snow-label").textContent = snowEnabled ? "Tuyết" : "Tạm dừng";
+        showToast(snowEnabled ? "Tuyết đang rơi lại rồi!" : "Đã tạm dừng tuyết rơi");
+      });
+
+      // Boot sequence
+      renderGallery();
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => spawnFlyingWish(), i * 950);
+      }
+      setInterval(() => spawnFlyingWish(), 2600);
+      setInterval(() => {
+        if (Math.random() > 0.35) spawnShootingStar();
+      }, 2800);
+      setInterval(updateSpotlight, 5500);
+
+      window.addEventListener("beforeunload", () => {
+        cancelAnimationFrame(animationId);
+        clearInterval(musicTimer);
+      });
+
+      animationId = requestAnimationFrame(drawGarden);
+    })();
+  </script>
+</body>
+</html>
